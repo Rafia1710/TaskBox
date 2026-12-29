@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}New {{ category|title }}{% endblock %}
+
+{% block content %}
+<div class="narrow" style="max-width: 680px;">
+    <div class="card">
+        <h1 style="margin-top: 0;">
+            {% if category == 'complaint' %}Submit an Anonymous Complaint
+            {% elif category == 'suggestion' %}Send a Private Suggestion
+            {% else %}Report a College Problem{% endif %}
+        </h1>
+        <p class="help-text" style="margin-bottom: 1rem;">
+            Daily limit: <strong>{{ today_count }} / {{ daily_limit }}</strong> used today.
+            {% if category == 'suggestion' %}
+                Suggestions stay strictly private to the receiver.
+            {% elif category == 'problem' %}
+                An authority removes identifying details before listing a problem for "Me too" votes.
+            {% else %}
+                A complaint never goes to the person it is about.
+            {% endif %}
+        </p>
+
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% if category == 'complaint' %}
+                <div class="form-group">
+                    <label style="display:flex; align-items:center; gap:0.55rem; font-weight:600;">
+                        <input id="is_harassment" type="checkbox" name="is_harassment" value="1">
+                        This is a sexual harassment complaint
+                    </label>
+                </div>
+
+                <div id="harassment_notice" class="notice-box" style="display:none;">
+                    <strong>Important Notice:</strong> Sexual harassment complaints go <strong>only to the Internal Complaints Committee (ICC)</strong> and are marked Urgent.
+                    Trust Box hides your name inside the app, but the <strong>formal ICC/legal inquiry process may require the complainant's identity</strong>.
+                </div>
+            {% endif %}
+
+            <div id="receiver_section">
+                <div class="form-group">
+                    <label for="receiver_type">Send To</label>
+                    <select id="receiver_type" name="receiver_type" required>
+                        <option value="hod">HOD (Head of Department)</option>
+                        <option value="principal">Principal{% if principal %} ({{ principal.full_name }}){% endif %}</option>
+                        <option value="committee">Committee Head</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="hod_group">
+                    <label for="hod_user_id">Choose HOD</label>
+                    <select id="hod_user_id" name="hod_user_id">
+                        {% for h in hods %}
+                            <option value="{{ h.id }}">{{ h.full_name }} — {{ h.department }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" id="committee_group" style="display:none;">
+                    <label for="committee_id">Choose Committee</label>
+                    <select id="committee_id" name="committee_id">
+                        {% for c in committees %}
+                            <option value="{{ c.id }}">{{ c.name }}{% if c.is_icc %} (ICC){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            {% if category == 'complaint' %}
+                <div class="form-group">
+                    <label for="accused_user_id">Who is this complaint about? (Optional)</label>
+                    <select id="accused_user_id" name="accused_user_id">
+                        <option value="">Not naming a specific person</option>
+                        {% for p in college_people %}
+                            <option value="{{ p.id }}">{{ p.full_name }} ({{ p.role|title }}{% if p.department %}, {{ p.department }}{% endif %})</option>
+                        {% endfor %}
+                    </select>
+                    <div class="help-text">Trust Box blocks sending this complaint to the named person. They only see it after authority review.</div>
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="urgency">Urgency / Deadline</label>
+                <select id="urgency" name="urgency" required>
+                    <option value="normal">Normal (7 days deadline)</option>
+                    <option value="urgent">Urgent (3 days deadline)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="title">Short Title</label>
+                <input id="title" name="title" type="text" required maxlength="140" placeholder="Brief summary of the issue">
+            </div>
+
+            <div class="form-group">
+                <label for="language">Language (for typing or voice input)</label>
+                <select id="language" name="language">
+                    <option value="en">English</option>
+                    <option value="te">Telugu (తెలుగు)</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+                    <label for="body" style="margin:0;">Your Message</label>
+                    <button id="voice_btn" type="button" class="btn btn-secondary btn-sm">Speak Message</button>
+                </div>
+                <textarea id="body" name="body" rows="6" required placeholder="Type or click 'Speak Message' in English, Telugu, or Hindi. You can edit the text before submitting."></textarea>
+                <div id="voice_status" class="help-text">Voice input uses your browser's speech recognition (best in Chrome/Edge). You can always edit the text freely.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="photo">Optional Photo Evidence (PNG, JPG, WEBP — max 5 MB)</label>
+                <input id="photo" name="photo" type="file" accept=".png,.jpg,.jpeg,.webp">
+                <div class="help-text">Hidden photo metadata (like GPS location and camera details) is automatically removed and saved under a random filename.</div>
+            </div>
+
+            <div class="privacy-banner">
+                <strong>Privacy reminder:</strong> Your name, email, phone, and ID are never shown to receivers or the accused.
+                However, whoever manages the SQLite database directly could technically trace a sender.
+            </div>
+
+            <div class="btn-row" style="justify-content:flex-start;">
+                <button class="btn btn-primary" type="submit">Submit Safely</button>
+                <a class="btn btn-secondary" href="{{ url_for('submissions.dashboard') }}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

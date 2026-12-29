@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Pending Committee Requests{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Pending Committee Requests</h1>
+    {% if requests_list %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Member</th><th>ID / Dept</th><th>Committee</th><th>Requested Role</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for r in requests_list %}
+                        <tr>
+                            <td><strong>{{ r.full_name }}</strong><br><span class="help-text">{{ r.user_role|title }}</span></td>
+                            <td>{{ r.official_id or '-' }}<br><span class="help-text">{{ r.department or '-' }}</span></td>
+                            <td>{{ r.committee_name }}</td>
+                            <td><span class="badge">{{ r.member_role|title }}</span></td>
+                            <td>
+                                <div class="btn-row" style="justify-content:flex-start;">
+                                    <form method="post" action="{{ url_for('committees.decide_committee', req_id=r.id, decision='approve') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('committees.decide_committee', req_id=r.id, decision='reject') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-secondary btn-sm" type="submit">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="help-text">No pending committee join requests right now.</p>
+    {% endif %}
+</div>
+{% endblock %}

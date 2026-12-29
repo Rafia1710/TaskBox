@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top:0;">Notifications</h1>
+    {% if items %}
+        <div class="reply-list">
+            {% for n in items %}
+                <div class="reply-box" style="{% if not n.is_read %}border-color: var(--coral); background: var(--peach-soft);{% endif %}">
+                    <div class="reply-meta">
+                        <strong>{{ n.title }}</strong>
+                        <span>{{ n.created_at }}</span>
+                    </div>
+                    <p style="margin:0;">{{ n.message }}</p>
+                    {% if n.submission_id %}
+                        <a class="help-text" href="{{ url_for('submissions.view_submission', sub_id=n.submission_id) }}">Open submission &rarr;</a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="help-text">You have no notifications right now.</p>
+    {% endif %}
+</div>
+{% endblock %}

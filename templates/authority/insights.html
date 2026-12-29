@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Insights & Analytics{% endblock %}
+
+{% block content %}
+<div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+        <h1 style="margin:0 0 0.25rem;">Trust Box Insights</h1>
+        <p class="help-text" style="margin:0;">Anonymous aggregate trends. No names, roll numbers, or complaint text are shown or exported.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('authority.export_insights_csv') }}">Export Power BI CSV</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card"><div class="num">{{ totals.total or 0 }}</div><div class="label">Total Submissions</div></div>
+    <div class="stat-card"><div class="num">{{ totals.open_cases or 0 }}</div><div class="label">Open Cases</div></div>
+    <div class="stat-card"><div class="num">{{ totals.closed_cases or 0 }}</div><div class="label">Closed Cases</div></div>
+    <div class="stat-card"><div class="num">{{ totals.overdue_cases or 0 }}</div><div class="label">Currently Overdue</div></div>
+    <div class="stat-card"><div class="num">{{ totals.escalated_cases or 0 }}</div><div class="label">Escalated</div></div>
+    <div class="stat-card"><div class="num">{{ totals.avg_rating if totals.avg_rating is not none else '-' }}</div><div class="label">Avg Rating (/5)</div></div>
+    <div class="stat-card"><div class="num">{{ total_metoo }}</div><div class="label">"Me too" Votes</div></div>
+</div>
+
+<div class="chart-grid">
+    <div class="card">
+        <h2 style="margin-top:0;">By Type</h2>
+        {% for item in by_category %}
+            <div class="bar-row">
+                <div class="bar-meta"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div>
+                <div class="bar-track"><div class="bar-fill bar-coral" style="width: {{ item.pct }}%;"></div></div>
+            </div>
+        {% else %}<p class="help-text">No data yet.</p>{% endfor %}
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0;">By Status</h2>
+        {% for item in by_status %}
+            <div class="bar-row">
+                <div class="bar-meta"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div>
+                <div class="bar-track"><div class="bar-fill bar-peach" style="width: {{ item.pct }}%;"></div></div>
+            </div>
+        {% else %}<p class="help-text">No data yet.</p>{% endfor %}
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0;">By Committee / Office</h2>
+        {% for item in by_office %}
+            <div class="bar-row">
+                <div class="bar-meta"><span>{{ item.label }}</span><strong>{{ item.count }}</strong></div>
+                <div class="bar-track"><div class="bar-fill bar-coral" style="width: {{ item.pct }}%;"></div></div>
+            </div>
+        {% else %}<p class="help-text">No data yet.</p>{% endfor %}
+    </div>
+
+    <div class="card">
+        <h2 style="margin-top:0;">By Urgency & Language</h2>
+        {% for item in by_urgency %}
+            <div class="bar-row">
+                <div class="bar-meta"><span>Urgency: {{ item.label }}</span><strong>{{ item.count }}</strong></div>
+                <div class="bar-track"><div class="bar-fill bar-amber" style="width: {{ item.pct }}%;"></div></div>
+            </div>
+        {% endfor %}
+        <div style="margin-top:0.85rem;"></div>
+        {% for item in by_language %}
+            <div class="bar-row">
+                <div class="bar-meta"><span>Language: {{ item.label }}</span><strong>{{ item.count }}</strong></div>
+                <div class="bar-track"><div class="bar-fill bar-mint" style="width: {{ item.pct }}%;"></div></div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

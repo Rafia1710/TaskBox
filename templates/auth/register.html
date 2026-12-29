@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Register as {{ role|title }}{% endblock %}
+
+{% block content %}
+<div class="narrow">
+    <div class="card">
+        <h1 style="margin-top: 0;">{{ role|title }} Registration</h1>
+        <p class="help-text" style="margin-bottom: 1.2rem;">
+            {% if role == 'student' %}
+                Your roll number and email will be checked against official college records.
+            {% elif role == 'teacher' %}
+                Your employee ID and email will be checked against official college records.
+            {% else %}
+                Your child's roll number will be checked, and your account must be approved before login.
+            {% endif %}
+        </p>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input id="full_name" name="full_name" type="text" required value="{{ form.get('full_name', '') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input id="email" name="email" type="email" required value="{{ form.get('email', '') }}">
+                {% if role != 'parent' %}
+                    <div class="help-text">Must match your registered college email for OTP verification.</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input id="phone" name="phone" type="text" required placeholder="10-digit mobile number" value="{{ form.get('phone', '') }}">
+            </div>
+
+            {% if role == 'student' %}
+                <div class="form-group">
+                    <label for="official_id">Roll Number</label>
+                    <input id="official_id" name="official_id" type="text" required placeholder="e.g. 25CSE005" value="{{ form.get('official_id', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="year_of_study">Year of Study</label>
+                    <select id="year_of_study" name="year_of_study" required>
+                        <option value="">Select year</option>
+                        {% for y in [1, 2, 3, 4] %}
+                            <option value="{{ y }}" {% if form.get('year_of_study') == y|string %}selected{% endif %}>Year {{ y }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% elif role == 'teacher' %}
+                <div class="form-group">
+                    <label for="official_id">Employee ID</label>
+                    <input id="official_id" name="official_id" type="text" required placeholder="e.g. EMP204" value="{{ form.get('official_id', '') }}">
+                </div>
+                <div class="form-group">
+                    <label for="department">Department</label>
+                    <select id="department" name="department" required>
+                        <option value="">Select department</option>
+                        {% for dept in departments %}
+                            <option value="{{ dept }}" {% if form.get('department') == dept %}selected{% endif %}>{{ dept }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% else %}
+                <div class="form-group">
+                    <label for="child_roll_number">Child's Roll Number</label>
+                    <input id="child_roll_number" name="child_roll_number" type="text" required placeholder="e.g. 23CSE001" value="{{ form.get('child_roll_number', '') }}">
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="college_code">College Code</label>
+                <input id="college_code" name="college_code" type="text" required placeholder="Current academic year code" value="{{ form.get('college_code', '') }}">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" required minlength="8">
+                <div class="help-text">At least 8 characters, including letters and numbers.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input id="confirm_password" name="confirm_password" type="password" required minlength="8">
+            </div>
+
+            <button class="btn btn-primary" type="submit" style="width: 100%;">Create Account & Send OTP</button>
+        </form>
+
+        <p class="help-text" style="text-align: center; margin-top: 1rem;">
+            Already have an account? <a href="{{ url_for('auth.login', role=role) }}">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

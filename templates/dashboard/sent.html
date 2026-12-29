@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Sent{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <h1 style="margin:0;">Sent Items ({{ items|length }} of {{ total_count }})</h1>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('submissions.new_submission', category='complaint') }}">New Complaint</a>
+    </div>
+    <p class="help-text">Only you can see this list. Track progress, deadlines, and replies here.</p>
+
+    <form method="get" class="grid-3" style="margin:0.8rem 0 1rem; grid-template-columns: 2fr 1fr 1fr 1fr auto; align-items:end; gap:0.6rem;">
+        <div>
+            <label for="q">Search</label>
+            <input id="q" name="q" type="text" placeholder="Search title or text" value="{{ filters.q }}">
+        </div>
+        <div>
+            <label for="category">Type</label>
+            <select id="category" name="category">
+                <option value="">All types</option>
+                {% for c in ['complaint', 'suggestion', 'problem'] %}
+                    <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">All statuses</option>
+                {% for s in ['submitted', 'under_review', 'action_taken', 'closed'] %}
+                    <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s.replace('_', ' ')|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="urgency">Urgency</label>
+            <select id="urgency" name="urgency">
+                <option value="">All</option>
+                <option value="urgent" {% if filters.urgency == 'urgent' %}selected{% endif %}>Urgent</option>
+                <option value="normal" {% if filters.urgency == 'normal' %}selected{% endif %}>Normal</option>
+            </select>
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;">
+            <button class="btn btn-primary btn-sm" type="submit">Filter</button>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('submissions.sent') }}">Clear</a>
+        </div>
+    </form>
+
+    {% if items %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Title</th><th>Type</th><th>Sent To</th><th>Status</th><th>Deadline</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.title }}</strong>
+                                {% if item.is_harassment %}<br><span class="badge badge-urgent">ICC</span>{% endif %}
+                                {% if item.escalated_to_principal %}<br><span class="badge badge-overdue">Escalated</span>{% endif %}
+                            </td>
+                            <td>{{ item.category|title }}<br><span class="badge badge-{{ item.urgency }}">{{ item.urgency|title }}</span></td>
+                            <td>{{ item.receiver_label }}</td>
+                            <td style="min-width:140px;">
+                                <span class="badge badge-{{ item.status }}">{{ item.status.replace('_', ' ')|title }}</span>
+                                <div class="progress-track"><div class="progress-fill" style="width: {{ item.progress }}%;"></div></div>
+                            </td>
+                            <td>
+                                {{ item.deadline_at[:10] }}
+                                {% if item.is_overdue %}<br><span class="badge badge-overdue">Overdue</span>{% endif %}
+                            </td>
+                            <td><a class="btn btn-secondary btn-sm" href="{{ url_for('submissions.view_submission', sub_id=item.id) }}">Open</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="help-text">No matching submissions found.</p>
+    {% endif %}
+</div>
+{% endblock %}

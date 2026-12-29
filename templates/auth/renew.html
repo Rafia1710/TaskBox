@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Yearly Renewal{% endblock %}
+
+{% block content %}
+<div class="narrow">
+    <div class="card">
+        <h1 style="margin-top: 0;">Renew Yearly Access</h1>
+        <p class="help-text" style="margin-bottom: 1.2rem;">
+            Hi <strong>{{ user.full_name }}</strong>, enter this year's active college code to continue using Trust Box.
+            We will confirm with an email OTP.
+        </p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group">
+                <label for="college_code">New College Code</label>
+                <input id="college_code" name="college_code" type="text" required placeholder="e.g. SCE-2026-TRUST">
+            </div>
+            <button class="btn btn-primary" type="submit" style="width: 100%;">Send Renewal OTP</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

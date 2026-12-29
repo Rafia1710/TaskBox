@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin: 0 0 0.35rem;">Welcome, {{ current_user.full_name }}</h1>
+    <p style="color: var(--muted); margin: 0;">
+        <span class="badge">{{ current_user.role|upper }}</span>
+        {% if current_user.department %} · {{ current_user.department }}{% endif %}
+        {% if current_user.official_id %} · ID: <strong>{{ current_user.official_id }}</strong>{% endif %}
+        · Daily submissions used: <strong>{{ today_count }} / {{ daily_limit }}</strong>
+    </p>
+</div>
+
+<div class="action-grid">
+    <a class="action-tile tile-coral" href="{{ url_for('submissions.new_submission', category='complaint') }}">
+        <div class="tile-icon">&#128226;</div>
+        <h3>Complaint</h3>
+        <p>Report an issue safely without showing your name to the receiver.</p>
+    </a>
+    <a class="action-tile tile-peach" href="{{ url_for('submissions.new_submission', category='suggestion') }}">
+        <div class="tile-icon">&#128161;</div>
+        <h3>Suggestion</h3>
+        <p>Share an idea privately with your HOD, Principal, or a committee.</p>
+    </a>
+    <a class="action-tile tile-amber" href="{{ url_for('submissions.new_submission', category='problem') }}">
+        <div class="tile-icon">&#127979;</div>
+        <h3>College Problem</h3>
+        <p>Report shared campus problems (reviewed before public "Me too").</p>
+    </a>
+    <a class="action-tile tile-sky" href="{{ url_for('submissions.sent') }}">
+        <div class="tile-icon">&#128228;</div>
+        <h3>Sent ({{ sent_count }})</h3>
+        <p>Track status, deadlines, and replies on what you submitted.</p>
+    </a>
+    <a class="action-tile tile-mint" href="{{ url_for('submissions.inbox') }}">
+        <div class="tile-icon">&#128229;</div>
+        <h3>Inbox ({{ inbox_count }})</h3>
+        <p>Anonymous messages assigned to you or released after review.</p>
+    </a>
+</div>
+
+<div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+        <h2 style="margin:0 0 0.2rem;">Campus "Me too" Board</h2>
+        <p class="help-text" style="margin:0;">{{ problems_count }} redacted college problem(s) published for anonymous "Me too" support.</p>
+    </div>
+    <a class="btn btn-secondary" href="{{ url_for('submissions.college_problems') }}">View College Problems</a>
+</div>
+
+{% if current_user.role == 'principal' %}
+<div class="stat-grid">
+    <a class="stat-card" href="{{ url_for('committees.password_resets') }}">
+        <div class="num">{{ pending_resets }}</div>
+        <div class="label">Pending Password Resets</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('committees.pending_parents') }}">
+        <div class="num">{{ pending_parents }}</div>
+        <div class="label">Pending Parent Approvals</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('committees.pending_committees') }}">
+        <div class="num">{{ pending_comm }}</div>
+        <div class="label">Pending Committee Requests</div>
+    </a>
+</div>
+{% endif %}
+
+{% if current_user.role in ['student', 'teacher', 'hod', 'principal'] %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <h2 style="margin:0;">My Committees</h2>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('committees.my_committees') }}">Join / Manage</a>
+    </div>
+    {% if my_committees %}
+        <div class="table-wrap" style="margin-top:0.8rem;">
+            <table>
+                <thead><tr><th>Committee</th><th>Role</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for m in my_committees %}
+                        <tr>
+                            <td>{{ m.name }}</td>
+                            <td>{{ m.member_role|title }}</td>
+                            <td><span class="badge badge-{{ m.status }}">{{ m.status|title }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="help-text" style="margin-top:0.75rem;">You have not joined any committees yet.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

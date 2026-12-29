@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}College Codes{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Create Yearly College Code</h1>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid-3" style="margin-top:0;">
+            <div class="form-group">
+                <label>Access Code</label>
+                <input name="code" type="text" required placeholder="e.g. SCE-2027-SAFE">
+            </div>
+            <div class="form-group">
+                <label>Academic Year</label>
+                <input name="academic_year" type="number" required value="2027">
+            </div>
+            <div class="form-group">
+                <label>Expires On</label>
+                <input name="expires_at" type="date" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Description</label>
+            <input name="description" type="text" placeholder="e.g. Access code for academic year 2027-28">
+        </div>
+        <button class="btn btn-primary" type="submit">Create Code</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 style="margin-top: 0;">All College Codes</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Code</th><th>Year</th><th>Expires</th><th>Description</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for c in codes %}
+                    <tr>
+                        <td><strong>{{ c.code }}</strong></td>
+                        <td>{{ c.academic_year }}</td>
+                        <td>{{ c.expires_at }}</td>
+                        <td>{{ c.description or '-' }}</td>
+                        <td><span class="badge badge-{{ 'active' if c.is_active else 'inactive' }}">{{ 'Active' if c.is_active else 'Inactive' }}</span></td>
+                        <td>
+                            <form method="post" action="{{ url_for('admin.toggle_code', code_id=c.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-secondary btn-sm" type="submit">{{ 'Deactivate' if c.is_active else 'Activate' }}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

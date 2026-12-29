@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}College Records{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Add College Record</h1>
+    <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="grid-3" style="margin-top:0;">
+            <div class="form-group">
+                <label>Type</label>
+                <select name="record_type" required>
+                    <option value="student">Student</option>
+                    <option value="teacher">Teacher</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Roll No / Employee ID</label>
+                <input name="official_id" type="text" required placeholder="e.g. 26CSE010">
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input name="full_name" type="text" required>
+            </div>
+            <div class="form-group">
+                <label>Official Email</label>
+                <input name="email" type="email" required>
+            </div>
+            <div class="form-group">
+                <label>Phone (optional)</label>
+                <input name="phone" type="text">
+            </div>
+            <div class="form-group">
+                <label>Department</label>
+                <select name="department" required>
+                    {% for d in departments %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Year (students only)</label>
+                <select name="year_of_study">
+                    <option value="">N/A</option>
+                    <option value="1">1</option><option value="2">2</option>
+                    <option value="3">3</option><option value="4">4</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Add Record</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2 style="margin-top: 0;">All Official Records ({{ records|length }})</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>Type</th><th>ID</th><th>Name</th><th>Email</th><th>Dept / Yr</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                    <tr>
+                        <td>{{ r.record_type|title }}</td>
+                        <td><strong>{{ r.official_id }}</strong></td>
+                        <td>{{ r.full_name }}</td>
+                        <td>{{ r.email }}</td>
+                        <td>{{ r.department }}{% if r.year_of_study %} · Yr {{ r.year_of_study }}{% endif %}</td>
+                        <td><span class="badge badge-{{ 'active' if r.is_active else 'inactive' }}">{{ 'Active' if r.is_active else 'Disabled' }}</span></td>
+                        <td>
+                            <form method="post" action="{{ url_for('admin.toggle_record', record_id=r.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button class="btn btn-secondary btn-sm" type="submit">{{ 'Disable' if r.is_active else 'Enable' }}</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

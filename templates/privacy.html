@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Privacy & Security{% endblock %}
+
+{% block content %}
+<div class="narrow" style="max-width: 720px;">
+    <div class="card">
+        <h1 style="margin-top:0;">Privacy & Security in Trust Box</h1>
+        <p style="color: var(--muted);">
+            Trust Box is built to help members of <strong>{{ college_name }}</strong> speak up safely.
+            We also believe in being honest about both what the website protects and its technical limits.
+        </p>
+
+        <h2>What Trust Box Protects</h2>
+        <ul>
+            <li><strong>Hidden sender identity:</strong> Your name, roll number, employee ID, email, and phone are never shown to receivers, committees, or the accused.</li>
+            <li><strong>Accused safeguards:</strong> Complaints never go directly to the person they are about, and the accused sees a complaint only after authority review.</li>
+            <li><strong>Sexual harassment routing:</strong> Reports marked as sexual harassment go <em>only</em> to the Internal Complaints Committee (ICC). Note that the formal inquiry process may require your identity.</li>
+            <li><strong>Redacted "Me too" board:</strong> College problems are published only after an authority removes identifying details. Suggestions stay private to the receiver.</li>
+            <li><strong>Photo privacy:</strong> Uploaded photos have hidden metadata (EXIF like GPS location and device info) removed, are renamed randomly, and are served only to authorized viewers.</li>
+            <li><strong>Account security:</strong> Email OTP checks, college record verification, PBKDF2 hashed passwords, CSRF tokens, login lockout, idle session timeout, 3 submissions/day limit, and an audit log.</li>
+        </ul>
+
+        <div class="notice-box" style="margin-top: 1.2rem;">
+            <strong>Important honest limit (database access):</strong><br>
+            Trust Box keeps an internal link (`sender_id`) inside the SQLite database so you can see your Sent items,
+            receive replies, enforce daily limits, and rate/reopen cases. Therefore,
+            <strong>whoever manages the database file or server directly could technically trace a sender.</strong>
+            Only trusted college custodians should hold server/database access, and secrets should be stored in environment variables.
+        </div>
+
+        <a class="btn btn-primary" href="{{ url_for('auth.home') }}">Back</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Trust Box</h1>
+    <p><strong>Speak up, safely.</strong> A private space for members of {{ college_name }} to share complaints, suggestions, and college problems without showing their name to the receiver. Outsiders cannot join.</p>
+</section>
+
+<section class="grid-3">
+    <div class="role-card">
+        <div>
+            <div class="role-icon">&#127891;</div>
+            <h2>Student</h2>
+            <p>Sign up using your official roll number, registered email, and this year's college code.</p>
+        </div>
+        <div class="btn-row">
+            <a class="btn btn-primary" href="{{ url_for('auth.login', role='student') }}">Login</a>
+            <a class="btn btn-secondary" href="{{ url_for('auth.register', role='student') }}">Register</a>
+        </div>
+    </div>
+
+    <div class="role-card">
+        <div>
+            <div class="role-icon">&#128106;</div>
+            <h2>Parent</h2>
+            <p>Separate parent login linked to your child's roll number. Requires approval before access.</p>
+        </div>
+        <div class="btn-row">
+            <a class="btn btn-primary" href="{{ url_for('auth.login', role='parent') }}">Login</a>
+            <a class="btn btn-secondary" href="{{ url_for('auth.register', role='parent') }}">Register</a>
+        </div>
+    </div>
+
+    <div class="role-card">
+        <div>
+            <div class="role-icon">&#127979;</div>
+            <h2>Teacher</h2>
+            <p>For teachers, HODs, and the Principal. Sign up with your employee ID and college email.</p>
+        </div>
+        <div class="btn-row">
+            <a class="btn btn-primary" href="{{ url_for('auth.login', role='teacher') }}">Login</a>
+            <a class="btn btn-secondary" href="{{ url_for('auth.register', role='teacher') }}">Register</a>
+        </div>
+    </div>
+</section>
+
+<div class="card" style="margin-top: 1.5rem; text-align: center;">
+    <p class="help-text" style="margin: 0;">
+        Already registered for last year? Log in and renew with the new college code.
+        Forgot your password? <a href="{{ url_for('auth.forgot_password') }}">Request a Principal-approved reset</a>.
+    </p>
+</div>
+{% endblock %}

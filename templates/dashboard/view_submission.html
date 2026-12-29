@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Submission #{{ sub.id }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+        <div>
+            <span class="badge">{{ sub.category|title }}</span>
+            <span class="badge badge-{{ sub.urgency }}">{{ sub.urgency|title }}</span>
+            <span class="badge badge-{{ sub.status }}">{{ sub.status.replace('_', ' ')|title }}</span>
+            {% if sub.is_harassment %}<span class="badge badge-urgent">ICC Confidential</span>{% endif %}
+            {% if sub.is_overdue %}<span class="badge badge-overdue">Overdue</span>{% endif %}
+            {% if sub.escalated_to_principal %}<span class="badge badge-overdue">Escalated to Principal</span>{% endif %}
+            <h1 style="margin:0.5rem 0 0.25rem;">{{ sub.title }}</h1>
+            <p class="help-text" style="margin:0;">
+                Sender: <strong>{% if viewer_role == 'sender' %}You (hidden from receiver){% else %}Anonymous Sender{% endif %}</strong>
+                · Receiver: <strong>{{ sub.receiver_label }}</strong>
+                · Language: <strong>{{ {'en':'English','te':'Telugu','hi':'Hindi'}.get(sub.language, sub.language) }}</strong>
+                · Deadline: <strong>{{ sub.deadline_at[:10] }}</strong>
+            </p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('submissions.sent' if viewer_role == 'sender' else 'submissions.inbox') }}">Back</a>
+    </div>
+
+    <div style="margin:1rem 0;">
+        <div class="progress-track"><div class="progress-fill" style="width: {{ sub.progress }}%;"></div></div>
+        <div class="progress-labels">
+            {% for step in status_steps %}
+                <span class="{% if sub.status == step %}active-step{% endif %}">{{ step.replace('_', ' ')|title }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if sub.is_harassment %}
+        <div class="notice-box">
+            <strong>ICC Notice:</strong> Sexual harassment complaints go only to the Internal Complaints Committee.
+            The formal inquiry process may require the complainant's identity.
+        </div>
+    {% endif %}
+
+    {% if viewer_role == 'accused' %}
+        <div class="notice-box">
+            You are viewing this complaint because an authority reviewed and released it so you can respond. The sender's identity is hidden.
+        </div>
+    {% endif %}
+
+    <div style="background:#fffdfb; border:1px solid var(--border); border-radius:10px; padding:1rem; white-space:pre-wrap;">{{ sub.body }}</div>
+
+    {% if sub.photo_filename %}
+        <div style="margin-top:1rem;">
+            <strong>Attached Photo</strong> <span class="help-text">(metadata removed, protected access)</span><br>
+            <a href="{{ url_for('submissions.serve_upload', filename=sub.photo_filename) }}" target="_blank">
+                <img src="{{ url_for('submissions.serve_upload', filename=sub.photo_filename) }}" alt="Uploaded evidence" style="max-width:320px; border-radius:10px; margin-top:0.4rem; border:1px solid var(--border);">
+            </a>
+        </div>
+    {% endif %}
+
+    {% if sub.rating %}
+        <div class="privacy-banner" style="margin-top:1rem; margin-bottom:0;">
+            <strong>Sender Rating:</strong> {{ sub.rating }} / 5
+            {% if sub.rating_comment %} — "{{ sub.rating_comment }}"{% endif %}
+        </div>
+    {% endif %}
+</div>
+
+{# ================= AUTHORITY REVIEW CONTROLS ================= #}
+{% if viewer_role in ['receiver', 'principal'] %}
+<div class="card">
+    <h2 style="margin-top:0;">Authority Review Controls</h2>
+    <form method="post" action="{{ url_for('authority.update_status', sub_id=sub.id) }}" style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:end; margin-bottom:1rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="min-width:220px;">
+            <label for="status">Update Status</label>
+            <select id="status" name="status">
+                {% for s in status_steps %}
+                    <option value="{{ s }}" {% if sub.status == s %}selected{% endif %}>{{ s.replace('_', ' ')|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit">Save Status</button>
+    </form>
+
+    {% if sub.category == 'complaint' and sub.accused_user_id %}
+        <div style="border-top:1px solid var(--border); padding-top:0.9rem; margin-top:0.9rem;">
+            <strong>Accused Review Access:</strong>
+            {% if sub.accused_can_view %}
+                <span class="badge badge-approved">Released for reply</span>
+                <span class="help-text">Shared on {{ sub.accused_released_at }} (sender remains hidden).</span>
+            {% else %}
+                <p class="help-text" style="margin:0.35rem 0 0.6rem;">
+                    The named person ({{ sub.accused_name }}) cannot see this complaint yet. Release it only after review so they can reply anonymously.
+                </p>
+                <form method="post" action="{{ url_for('authority.release_to_accused', sub_id=sub.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-secondary btn-sm" type="submit">Release to Accused for Reply</button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if sub.category == 'problem' %}
+        <div style="border-top:1px solid var(--border); padding-top:0.9rem; margin-top:0.9rem;">
+            <strong>"Me too" Board Publication (Redact Identifying Details First)</strong>
+            <form method="post" action="{{ url_for('authority.publish_problem', sub_id=sub.id) }}" style="margin-top:0.6rem;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label for="public_redacted_text">Cleaned Public Summary</label>
+                    <textarea id="public_redacted_text" name="public_redacted_text" rows="3" placeholder="Remove names, room numbers, roll numbers, or anything that identifies the sender...">{{ sub.public_redacted_text or '' }}</textarea>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; align-items:center; gap:0.5rem; font-weight:500;">
+                        <input type="checkbox" name="confirm_redacted" value="1" {% if sub.is_published_for_metoo %}checked{% endif %}>
+                        I confirm all personal and identifying details have been removed.
+                    </label>
+                </div>
+                <div class="btn-row" style="justify-content:flex-start;">
+                    <button class="btn btn-primary btn-sm" type="submit" name="action" value="publish">
+                        {{ 'Update Redacted Text' if sub.is_published_for_metoo else 'Publish for "Me too"' }}
+                    </button>
+                    {% if sub.is_published_for_metoo %}
+                        <button class="btn btn-secondary btn-sm" type="submit" name="action" value="unpublish">Unpublish</button>
+                        <span class="help-text" style="align-self:center;">Currently published · {{ sub.me_too_count }} vote(s)</span>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{# ================= SENDER FOLLOW-UP (REMIND / RATE / REOPEN) ================= #}
+{% if viewer_role == 'sender' %}
+<div class="card">
+    <h2 style="margin-top:0;">Follow-Up Actions</h2>
+    {% if sub.status != 'closed' %}
+        <form method="post" action="{{ url_for('authority.send_reminder', sub_id=sub.id) }}" style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-secondary" type="submit" {% if not can_remind %}disabled{% endif %}>Send Daily Reminder</button>
+            <span class="help-text">
+                {% if can_remind %}
+                    You can send 1 reminder per day to nudge the receiver.
+                {% else %}
+                    Reminder already sent today ({{ sub.last_reminder_at }}). Try again tomorrow.
+                {% endif %}
+            </span>
+        </form>
+    {% else %}
+        <form method="post" action="{{ url_for('authority.rate_submission', sub_id=sub.id) }}" style="margin-bottom:1.1rem;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="grid-3" style="margin-top:0; grid-template-columns: 180px 1fr;">
+                <div class="form-group">
+                    <label for="rating">Rate Handling (1-5)</label>
+                    <select id="rating" name="rating" required>
+                        {% for n in [5, 4, 3, 2, 1] %}
+                            <option value="{{ n }}" {% if sub.rating == n %}selected{% endif %}>{{ n }} / 5</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rating_comment">Short Feedback (optional)</label>
+                    <input id="rating_comment" name="rating_comment" type="text" value="{{ sub.rating_comment or '' }}" maxlength="400">
+                </div>
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Save Rating</button>
+        </form>
+
+        <div style="border-top:1px solid var(--border); padding-top:0.9rem;">
+            {% if sub.reopen_count == 0 %}
+                <form method="post" action="{{ url_for('authority.reopen_submission', sub_id=sub.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label for="reopen_reason">Not resolved? Reopen once</label>
+                        <input id="reopen_reason" name="reopen_reason" type="text" placeholder="Explain briefly why this needs another review">
+                    </div>
+                    <button class="btn btn-secondary btn-sm" type="submit">Reopen Case (1 Time Only)</button>
+                </form>
+            {% else %}
+                <span class="help-text">This case has already used its one-time reopen.</span>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{# ================= CONVERSATION & REPLIES ================= #}
+<div class="card">
+    <h2 style="margin-top:0;">Conversation & Replies</h2>
+    {% if replies %}
+        <div class="reply-list" style="margin-bottom:1.1rem;">
+            {% for r in replies %}
+                <div class="reply-box {% if r.is_principal %}reply-principal{% endif %}">
+                    <div class="reply-meta">
+                        <span>
+                            <strong>
+                                {% if r.is_principal %}&#11088; Principal
+                                {% elif r.author_label == 'sender' %}Anonymous Sender
+                                {% elif r.author_label == 'accused' %}Accused Member
+                                {% else %}{{ r.author_label.replace('_', ' ')|title }}{% endif %}
+                            </strong>
+                        </span>
+                        <span>{{ r.created_at }}</span>
+                    </div>
+                    <div style="white-space:pre-wrap;">{{ r.message }}</div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="help-text">No replies yet.</p>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('authority.add_reply', sub_id=sub.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label for="message">Add a Reply</label>
+            <textarea id="message" name="message" rows="3" required placeholder="{% if viewer_role == 'sender' %}Reply anonymously...{% else %}Write an update or response...{% endif %}"></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit">Send Reply</button>
+    </form>
+</div>
+{% endblock %}

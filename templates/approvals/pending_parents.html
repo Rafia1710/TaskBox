@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Pending Parent Approvals{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Pending Parent Approvals</h1>
+    {% if parents %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Parent</th><th>Contact</th><th>Linked Student</th><th>Email OTP</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in parents %}
+                        <tr>
+                            <td><strong>{{ p.full_name }}</strong></td>
+                            <td>{{ p.email }}<br>{{ p.phone }}</td>
+                            <td>
+                                <strong>{{ p.child_roll_number }}</strong>
+                                {% if p.student_name %}
+                                    <br><span class="help-text">{{ p.student_name }} ({{ p.student_dept }}, Yr {{ p.student_year }})</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if p.is_email_verified %}
+                                    <span class="badge badge-approved">Verified</span>
+                                {% else %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-row" style="justify-content:flex-start;">
+                                    <form method="post" action="{{ url_for('committees.decide_parent', parent_id=p.id, decision='approve') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-primary btn-sm" type="submit">Approve</button>
+                                    </form>
+                                    <form method="post" action="{{ url_for('committees.decide_parent', parent_id=p.id, decision='reject') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="help-text">No parent accounts are waiting for approval.</p>
+    {% endif %}
+</div>
+{% endblock %}

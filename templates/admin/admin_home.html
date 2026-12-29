@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Admin Control Panel</h1>
+    <p class="help-text">Manage official college records, yearly codes, committees, HOD/Principal accounts, and audit logs. (Note: Only the Principal approves password resets.)</p>
+</div>
+
+<div class="stat-grid">
+    <a class="stat-card" href="{{ url_for('admin.college_records') }}">
+        <div class="num">{{ stats.records }}</div>
+        <div class="label">Active College Records</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('admin.college_codes') }}">
+        <div class="num">{{ stats.codes }}</div>
+        <div class="label">Active College Codes</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('admin.committees') }}">
+        <div class="num">{{ stats.committees }}</div>
+        <div class="label">Active Committees</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('admin.accounts') }}">
+        <div class="num">{{ stats.users }}</div>
+        <div class="label">Active User Accounts</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('committees.pending_parents') }}">
+        <div class="num">{{ stats.pending_parents }}</div>
+        <div class="label">Pending Parents</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('committees.pending_committees') }}">
+        <div class="num">{{ stats.pending_committees }}</div>
+        <div class="label">Pending Committees</div>
+    </a>
+</div>
+{% endblock %}

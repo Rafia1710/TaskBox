@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1 style="margin-top: 0;">Welcome, {{ current_user.full_name }}</h1>
+    <p style="color: var(--muted); margin-bottom: 0.75rem;">
+        Role: <span class="badge">{{ current_user.role|upper }}</span>
+        {% if current_user.department %} · Dept: <strong>{{ current_user.department }}</strong>{% endif %}
+        {% if current_user.official_id %} · ID: <strong>{{ current_user.official_id }}</strong>{% endif %}
+        {% if current_user.child_roll_number %} · Child Roll No: <strong>{{ current_user.child_roll_number }}</strong>{% endif %}
+    </p>
+    <p class="help-text">
+        Stage 2 (Registration, Login, Committees & Approvals) is active. Complaints, Suggestions, College Problems, Sent & Inbox arrive in Stage 3.
+    </p>
+</div>
+
+{% if current_user.role == 'principal' %}
+<div class="stat-grid">
+    <a class="stat-card" href="{{ url_for('committees.password_resets') }}">
+        <div class="num">{{ pending_resets }}</div>
+        <div class="label">Pending Password Resets</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('committees.pending_parents') }}">
+        <div class="num">{{ pending_parents }}</div>
+        <div class="label">Pending Parent Approvals</div>
+    </a>
+    <a class="stat-card" href="{{ url_for('committees.pending_committees') }}">
+        <div class="num">{{ pending_comm }}</div>
+        <div class="label">Pending Committee Requests</div>
+    </a>
+</div>
+{% endif %}
+
+{% if current_user.role in ['student', 'teacher', 'hod', 'principal'] %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <h2 style="margin:0;">My Committees</h2>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('committees.my_committees') }}">Join / Manage Committees</a>
+    </div>
+    {% if my_committees %}
+        <div class="table-wrap" style="margin-top:0.8rem;">
+            <table>
+                <thead>
+                    <tr><th>Committee</th><th>Role</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for m in my_committees %}
+                        <tr>
+                            <td>{{ m.name }}</td>
+                            <td>{{ m.member_role|title }}</td>
+                            <td><span class="badge badge-{{ m.status }}">{{ m.status|title }}</span></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="help-text" style="margin-top:0.75rem;">You have not joined any committees yet.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
